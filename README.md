@@ -25,7 +25,7 @@
 - **Modelo:** regressão logística com 20 termos, reduzida a 18 (7 variáveis) por um Stepwise manual (backward elimination pelo teste de Wald, só com `statsmodels`).
 - **Diagnóstico:** matriz de confusão, sensitividade e especificidade por corte, curva ROC, AUC e GINI.
 - **Robustez (INAPTA):** extensão minha, não vista no material do curso. Detalhes mais abaixo.
-- **Validação fora da amostra** (notebook 07): reestimei o modelo, inclusive o Stepwise, numa amostra de treino e avaliei numa de teste separada, com validação cruzada em 5 partes e checagem de calibração.
+- **Validação fora da amostra** (notebook 07): divisão treino/teste de 70/30, estratificada pelo alvo e agrupada por `cnpj_basico` (nenhuma empresa aparece nos dois lados). Reestimei o modelo, inclusive o Stepwise, no treino e avaliei no teste, com validação cruzada de 5 partes também agrupada por empresa e checagem de calibração.
 
 <details>
 <summary><b>Mais detalhes da metodologia</b></summary>
@@ -120,7 +120,7 @@ A mediana da INAPTA fica mais perto da BAIXADA do que da ATIVA, mas as três sã
 - **Baixa não é inadimplência.** O alvo mede encerramento cadastral, e entre os motivos estão liquidação voluntária e extinção de ME/EPP, que nem sempre significam que o negócio fracassou.
 - **O efeito de filial é frágil.** O coeficiente cai de 1,17 para 0,30 quando as linhas da natureza jurídica 2062 saem da base, e só 5% dos estabelecimentos (2.325) são filiais. Tratar "ser filial" como o principal fator de risco exige cautela.
 - **Sem validação fora do tempo.** Há uma única extração (2026), e os preditores são os do cadastro atual, medidos depois do desfecho.
-- **Dependência entre observações.** Alguns CNPJs aparecem em mais de uma linha e o modelo usa erros padrão comuns, então os p-valores podem ser otimistas.
+- **Dependência entre observações.** Alguns CNPJs aparecem em mais de uma linha e os erros padrão do modelo final não consideram esse agrupamento, então os p-valores podem ser otimistas. A validação fora da amostra já é agrupada por empresa.
 
 <details>
 <summary><b>Outras limitações</b></summary>
@@ -134,7 +134,7 @@ A mediana da INAPTA fica mais perto da BAIXADA do que da ATIVA, mas as três sã
 - **Janela de exposição.** `idade_empresa_anos` é calculada contra uma data fixa (08/08/2026) para toda a coorte, e a faixa de idade é estreita (6,6 a 9,6 anos). O coeficiente positivo pode refletir em parte o tempo de exposição ao risco, e não uma fragilidade maior de empresas mais antigas.
 - **Associação, não causalidade.** Os coeficientes descrevem padrões da coorte 2017-2019 observada em 2026.
 
-**Próximo passo:** repetir a validação agrupando por CNPJ e testar erros padrão robustos a esse agrupamento.
+**Próximo passo:** testar erros padrão robustos ao agrupamento por CNPJ no modelo final.
 
 </details>
 
